@@ -10,7 +10,7 @@ import {
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import whyChooseImg from "../../assets/images/whyChoose.png";
+import whyChooseImg from "../../assets/images/whyChoose.webp";
 
 gsap.registerPlugin(ScrollTrigger);
 

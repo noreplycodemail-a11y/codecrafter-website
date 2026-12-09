@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
 import gsap from "gsap";
 
-import academyHero from "../../assets/images/ccws-academy.jpg";
+import academyHero from "../../assets/images/ccws-academy.webp";
 
 const AcademyHero = ({ onEnquireClick }) => {
   const heroRef = useRef(null);

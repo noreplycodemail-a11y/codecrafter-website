@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ArrowRight, Code2, GraduationCap } from "lucide-react";
 
-import firstStudentImg from "../../assets/images/first-student.jpg";
-import secondStudentImg from "../../assets/images/sec-student.jpg";
+import firstStudentImg from "../../assets/images/first-student.webp";
+import secondStudentImg from "../../assets/images/sec-student.webp";
 
 const features = [
   {

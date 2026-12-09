@@ -16,12 +16,12 @@ import {
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import fullStackImg from "../../assets/images/full-stack-img.jpg";
-import frontendImg from "../../assets/images/frontend-img.jpg";
-import backendImg from "../../assets/images/backend-img.jpg";
-import mobileAppImg from "../../assets/images/mobile-app.jpg";
-import uiUxImg from "../../assets/images/ui-ux.jpg";
-import apprenticeshipImg from "../../assets/images/apperentship.jpg";
+import fullStackImg from "../../assets/images/full-stack-img.webp";
+import frontendImg from "../../assets/images/frontend-img.webp";
+import backendImg from "../../assets/images/backend-img.webp";
+import mobileAppImg from "../../assets/images/mobile-app.webp";
+import uiUxImg from "../../assets/images/ui-ux.webp";
+import apprenticeshipImg from "../../assets/images/apperentship.webp";
 
 gsap.registerPlugin(ScrollTrigger);
 

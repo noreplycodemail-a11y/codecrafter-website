@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import vortexSwirlImg from "../../assets/hero_vortex_swirl.jpg";
+import vortexSwirlImg from "../../assets/hero_vortex_swirl.webp";
 
 // Services and capabilities showcase items
 const orbitServices = [

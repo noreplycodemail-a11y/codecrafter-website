@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import aboutAcademyImg from "../../assets/images/about-academy.jpg";
+import aboutAcademyImg from "../../assets/images/about-academy.webp";
 
 gsap.registerPlugin(ScrollTrigger);
 
