@@ -33,3 +33,6 @@ lerna-debug.log*
 
 # Large files
 *.zip
+
+# Academy design reference
+frontend/academy-reference.html
