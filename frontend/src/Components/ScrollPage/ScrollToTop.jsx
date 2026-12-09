@@ -1,27 +1,87 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
 /**
  * ScrollToTop Component
- * 1. Automatically scrolls to top on route navigation.
+ * 1. Automatically scrolls to top on route navigation, or to hash target when present.
  * 2. Renders a round floating button on bottom-right when user scrolls down.
  * 3. Shows an animated circular SVG progress ring tracking scroll depth.
  * 4. Touch/Click smoothly scrolls user back to the top with framer-motion physics.
  */
 const ScrollToTop = () => {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  const prevPathnameRef = useRef(pathname);
   const [isVisible, setIsVisible] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
-  // Scroll to top on route change
+  // Scroll to top on route change, or scroll to hash target once mounted and settled
   useEffect(() => {
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "smooth",
-    });
-  }, [pathname]);
+    const isRouteChange = prevPathnameRef.current !== pathname;
+    prevPathnameRef.current = pathname;
+
+    if (!hash) {
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "smooth",
+      });
+      return;
+    }
+
+    const targetId = hash.slice(1);
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let attempts = 0;
+    let pollTimer;
+    let settleTimer;
+
+    const scrollToTarget = (el) => {
+      const navOffset = window.innerWidth >= 1024 ? 88 : 84;
+      const top = Math.max(
+        0,
+        el.getBoundingClientRect().top + window.scrollY - navOffset
+      );
+      window.scrollTo({
+        top,
+        left: 0,
+        behavior: prefersReduced ? "instant" : "smooth",
+      });
+    };
+
+    const tryScrollToHash = () => {
+      const target = document.getElementById(targetId);
+      if (target) {
+        if (isRouteChange) {
+          // Reset away from the previous route's scroll offset before PageWrapper finishes entering
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+          settleTimer = window.setTimeout(() => {
+            const settledTarget = document.getElementById(targetId);
+            if (settledTarget) {
+              scrollToTarget(settledTarget);
+            }
+          }, 480);
+        } else {
+          scrollToTarget(target);
+        }
+        return;
+      }
+
+      if (attempts < 25) {
+        attempts += 1;
+        pollTimer = window.setTimeout(tryScrollToHash, 40);
+      }
+    };
+
+    tryScrollToHash();
+
+    return () => {
+      if (pollTimer) window.clearTimeout(pollTimer);
+      if (settleTimer) window.clearTimeout(settleTimer);
+    };
+  }, [pathname, hash]);
 
   // Track window scroll position and progress
   useEffect(() => {
