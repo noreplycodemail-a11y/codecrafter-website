@@ -31,60 +31,116 @@ const AcademyAbout = () => {
     const media = gsap.matchMedia();
 
     media.add("(prefers-reduced-motion: no-preference)", () => {
+      if (!sectionRef.current) return;
+
       const ctx = gsap.context(() => {
+        // Ensure curtain overlay starts opaque before paint when motion is enabled
+        gsap.set(".about-image-curtain", {
+          opacity: 1,
+          scaleX: 1,
+          transformOrigin: "right center",
+        });
+
         const tl = gsap.timeline({
           defaults: {
             ease: "power3.out",
           },
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: "top 82%",
+            start: "top 80%",
             once: true,
           },
         });
 
-        tl.from(".about-eyebrow", {
-          y: 14,
-          opacity: 0,
-          duration: 0.45,
-        })
-          .from(
+        // 1. Top heading & paragraph reveal
+        tl.fromTo(
+          ".about-eyebrow",
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.5 },
+          0
+        )
+          .fromTo(
             ".about-heading-line",
-            {
-              yPercent: 108,
-              duration: 0.8,
-              stagger: 0.12,
-            },
-            "-=0.2"
+            { yPercent: 110 },
+            { yPercent: 0, duration: 0.85, stagger: 0.14 },
+            0.12
           )
-          .from(
+          .fromTo(
             ".about-description",
-            {
-              y: 16,
-              opacity: 0,
-              duration: 0.55,
-            },
-            "-=0.45"
+            { y: 16, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.65 },
+            0.34
           )
-          .from(
-            ".about-image-reveal",
+          // 2. Left-to-right curtain reveal with inner image scale 1.10 -> 1
+          .fromTo(
+            ".about-image-clip",
+            { clipPath: "inset(0 100% 0 0)" },
             {
-              clipPath: "inset(0 100% 0 0)",
-              duration: 1.0,
+              clipPath: "inset(0 0% 0 0)",
+              duration: 0.65,
               ease: "power3.inOut",
             },
-            0.2
+            0.22
           )
-          .from(
-            ".about-highlight-item",
+          .fromTo(
+            ".about-image-scale",
+            { scale: 1.1 },
+            { scale: 1, duration: 1.2, ease: "power3.out" },
+            0.35
+          )
+          .to(
+            ".about-image-curtain",
             {
-              y: 18,
-              opacity: 0,
-              duration: 0.55,
-              stagger: 0.12,
+              scaleX: 0,
+              duration: 0.72,
+              ease: "power3.inOut",
+              onComplete: () => {
+                gsap.set(".about-image-curtain", { opacity: 0 });
+              },
             },
-            "-=0.6"
+            0.55
           );
+
+        // 3. Sequential numbered features reveal (stagger 0.2s)
+        const rows = gsap.utils.toArray(".about-highlight-row", sectionRef.current);
+        rows.forEach((row, index) => {
+          const rowStart = 0.42 + index * 0.2;
+          const numEl = row.querySelector(".about-highlight-num");
+          const textEl = row.querySelector(".about-highlight-text");
+          const dividerEl = row.querySelector(".about-highlight-divider");
+
+          if (numEl) {
+            tl.fromTo(
+              numEl,
+              { yPercent: 110 },
+              { yPercent: 0, duration: 0.65, ease: "power3.out" },
+              rowStart
+            );
+          }
+
+          if (textEl) {
+            tl.fromTo(
+              textEl,
+              { x: -18, opacity: 0 },
+              { x: 0, opacity: 1, duration: 0.6, ease: "power3.out" },
+              rowStart + 0.08
+            );
+          }
+
+          if (dividerEl) {
+            tl.fromTo(
+              dividerEl,
+              { scaleX: 0 },
+              {
+                scaleX: 1,
+                duration: 0.6,
+                transformOrigin: "left center",
+                ease: "power3.out",
+              },
+              rowStart + 0.14
+            );
+          }
+        });
       }, sectionRef);
 
       return () => ctx.revert();
@@ -111,10 +167,10 @@ const AcademyAbout = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-10 xl:gap-12 items-center">
           <h2 className="lg:col-span-7 text-3xl sm:text-4xl lg:text-[40px] xl:text-[44px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#080F20]">
-            <span className="block overflow-hidden pb-[0.04em]">
+            <span className="block overflow-hidden pb-[0.14em] -mb-[0.1em]">
               <span className="about-heading-line block">Beyond Learning.</span>
             </span>
-            <span className="block overflow-hidden pb-[0.04em]">
+            <span className="block overflow-hidden pb-[0.14em] -mb-[0.1em]">
               <span className="about-heading-line block text-[#004654]">
                 Towards Real-World Development
                 <span className="text-[#EA580C]">.</span>
@@ -133,14 +189,22 @@ const AcademyAbout = () => {
         {/* Bottom Content Area: 60/40 Asymmetric Image & Numbered Highlights */}
         <div className="mt-7 sm:mt-8 lg:mt-8 grid grid-cols-1 lg:grid-cols-[60fr_40fr] gap-7 lg:gap-10 xl:gap-12 items-center">
           {/* Left Side (60%): Training Photography */}
-          <div className="about-image-reveal relative overflow-hidden rounded-xl sm:rounded-2xl h-[220px] sm:h-[265px] lg:h-[290px]">
-            <img
-              src={aboutAcademyImg}
-              alt="Software development mentor guiding students during a practical coding session at CCWS Academy"
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover object-[50%_55%]"
-            />
+          <div className="group relative overflow-hidden rounded-xl sm:rounded-2xl h-[220px] sm:h-[265px] lg:h-[290px]">
+            <div className="about-image-clip relative h-full w-full overflow-hidden">
+              <div className="about-image-scale h-full w-full">
+                <img
+                  src={aboutAcademyImg}
+                  alt="Software development mentor guiding students during a practical coding session at CCWS Academy"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover object-[50%_55%] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                />
+              </div>
+              <div
+                aria-hidden="true"
+                className="about-image-curtain pointer-events-none absolute inset-0 z-10 bg-[#004654] opacity-0"
+              />
+            </div>
           </div>
 
           {/* Right Side (40%): Numbered Learning Highlights */}
@@ -148,28 +212,42 @@ const AcademyAbout = () => {
             {learningHighlights.map((item, index) => {
               const isLast = index === learningHighlights.length - 1;
               return (
-                <div
-                  key={item.number}
-                  className={`about-highlight-item flex items-start gap-4 sm:gap-5 ${
-                    isLast
-                      ? "pt-4"
-                      : index === 0
-                        ? "pb-4 border-b border-slate-200/80"
-                        : "py-4 border-b border-slate-200/80"
-                  }`}
-                >
-                  <span className="text-2xl sm:text-[26px] font-semibold tracking-tight text-[#EA580C] tabular-nums leading-none shrink-0 w-9 pt-0.5">
-                    {item.number}
-                  </span>
+                <div key={item.number} className="about-highlight-row group">
+                  <div
+                    className={`flex items-start gap-4 sm:gap-5 ${
+                      isLast
+                        ? "pt-4"
+                        : index === 0
+                          ? "pb-4"
+                          : "py-4"
+                    }`}
+                  >
+                    <span className="inline-block overflow-hidden px-0.5 -mx-0.5 py-0.5 -my-0.5 shrink-0 w-9 pt-0.5">
+                      <span className="about-highlight-num inline-block">
+                        <span className="inline-block origin-left text-2xl sm:text-[26px] font-semibold tracking-tight text-[#EA580C] tabular-nums leading-none transition-transform duration-300 ease-out group-hover:scale-[1.08]">
+                          {item.number}
+                        </span>
+                      </span>
+                    </span>
 
-                  <div>
-                    <h3 className="text-base sm:text-[17px] font-semibold text-[#004654] tracking-tight leading-snug">
-                      {item.title}
-                    </h3>
-                    <p className="mt-0.5 text-sm text-[#52616B] leading-relaxed">
-                      {item.description}
-                    </p>
+                    <div className="about-highlight-text">
+                      <div className="transition-transform duration-300 ease-out group-hover:translate-x-[5px]">
+                        <h3 className="text-base sm:text-[17px] font-semibold text-[#004654] tracking-tight leading-snug">
+                          {item.title}
+                        </h3>
+                        <p className="mt-0.5 text-sm text-[#52616B] leading-relaxed">
+                          {item.description}
+                        </p>
+                      </div>
+                    </div>
                   </div>
+
+                  {!isLast && (
+                    <div
+                      aria-hidden="true"
+                      className="about-highlight-divider h-px w-full bg-slate-200/80 origin-left"
+                    />
+                  )}
                 </div>
               );
             })}
