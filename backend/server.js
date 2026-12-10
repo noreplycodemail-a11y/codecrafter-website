@@ -13,6 +13,10 @@ app.use(
       "http://localhost:5173",
       "https://www.codecrafter.co.in",
       "https://codecrafter.co.in",
+      "https://codecrafter-website.onrender.com/",
+      "https://codecrafter-website.onrender.com",
+      "https://www.codecrafter-website.onrender.com",
+      "https://www.codecrafter-website.onrender.com/",
     ],
   })
 );

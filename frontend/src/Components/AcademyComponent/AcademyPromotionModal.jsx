@@ -7,30 +7,29 @@ import {
   ArrowUpRight,
   Binary,
   Code2,
+  Compass,
   FolderGit2,
   GraduationCap,
-  Laptop,
   Layers,
   Terminal,
-  TrendingUp,
   X,
 } from "lucide-react";
 
 import academyLogo from "../../assets/images/Logo-01.png";
-import studentGroupImg from "../../assets/images/image (12).webp";
+import classroomTrainingImg from "../../assets/images/image (13).webp";
 
 const benefits = [
   {
-    label: "Industry-led Training",
-    icon: Laptop,
+    label: "Industry-Led Training",
+    icon: GraduationCap,
   },
   {
-    label: "Real-world Projects",
+    label: "Live Projects",
     icon: Layers,
   },
   {
-    label: "Career Support",
-    icon: TrendingUp,
+    label: "Career Guidance",
+    icon: Compass,
   },
 ];
 
@@ -39,25 +38,25 @@ const floatingBadges = [
     id: "web-development",
     label: "Web Development",
     icon: Code2,
-    positionClass: "top-1 left-2 sm:top-1.5 sm:left-2.5",
+    positionClass: "top-0 left-1.5 sm:top-0.5 sm:left-2.5",
   },
   {
     id: "dsa",
     label: "DSA",
     icon: Binary,
-    positionClass: "top-1 right-12 sm:top-1.5 sm:right-14",
+    positionClass: "top-0 right-1.5 sm:top-0.5 sm:right-2.5",
   },
   {
     id: "python",
     label: "Python",
     icon: Terminal,
-    positionClass: "bottom-1.5 left-2 sm:bottom-2.5 sm:left-2.5",
+    positionClass: "bottom-0 left-1.5 sm:bottom-0.5 sm:left-2.5",
   },
   {
     id: "real-projects",
     label: "Real Projects",
     icon: FolderGit2,
-    positionClass: "bottom-1.5 right-2 sm:bottom-2.5 sm:right-2.5",
+    positionClass: "bottom-0 right-1.5 sm:bottom-0.5 sm:right-2.5",
   },
 ];
 
@@ -213,7 +212,10 @@ const AcademyPromotionModal = ({ isOpen, onClose }) => {
             { y: -3.5, duration: 3.2, delay: 0.6 },
             { y: 3.5, duration: 3.5, delay: 0.25 },
           ];
-          const badgeFloats = gsap.utils.toArray(".promo-badge-float", modalRef.current);
+          const badgeFloats = gsap.utils.toArray(
+            ".promo-badge-float",
+            modalRef.current
+          );
           badgeFloats.forEach((el, index) => {
             const cfg = floatConfigs[index % floatConfigs.length];
             gsap.to(el, {
@@ -249,6 +251,74 @@ const AcademyPromotionModal = ({ isOpen, onClose }) => {
       closeTlRef.current?.kill();
       openTlRef.current?.kill();
       media.revert();
+    };
+  }, [isOpen]);
+
+  // Hide Tawk.to widget and automatic greeting while modal is open, then restore on close
+  useEffect(() => {
+    if (!isOpen || typeof window === "undefined") return undefined;
+
+    let isActive = true;
+    let didHideViaApi = false;
+
+    document.documentElement.dataset.academyPromoOpen = "true";
+
+    const tryHideTawk = () => {
+      if (!isActive) return false;
+      try {
+        if (typeof window.Tawk_API?.hideWidget === "function") {
+          window.Tawk_API.hideWidget();
+          didHideViaApi = true;
+          return true;
+        }
+      } catch {
+        // Ignore third-party widget API errors
+      }
+      return false;
+    };
+
+    tryHideTawk();
+
+    let previousOnLoad;
+    let wrappedOnLoad;
+
+    if (window.Tawk_API && typeof window.Tawk_API === "object") {
+      previousOnLoad = window.Tawk_API.onLoad;
+      wrappedOnLoad = () => {
+        if (typeof previousOnLoad === "function") {
+          try {
+            previousOnLoad();
+          } catch {
+            // Ignore existing handler error
+          }
+        }
+        tryHideTawk();
+      };
+      window.Tawk_API.onLoad = wrappedOnLoad;
+    }
+
+    const pollInterval = window.setInterval(() => {
+      if (tryHideTawk()) {
+        window.clearInterval(pollInterval);
+      }
+    }, 150);
+
+    return () => {
+      isActive = false;
+      window.clearInterval(pollInterval);
+      delete document.documentElement.dataset.academyPromoOpen;
+
+      if (window.Tawk_API && window.Tawk_API.onLoad === wrappedOnLoad) {
+        window.Tawk_API.onLoad = previousOnLoad;
+      }
+
+      if (didHideViaApi || typeof window.Tawk_API?.showWidget === "function") {
+        try {
+          window.Tawk_API?.showWidget?.();
+        } catch {
+          // Ignore third-party widget API errors
+        }
+      }
     };
   }, [isOpen]);
 
@@ -310,18 +380,33 @@ const AcademyPromotionModal = ({ isOpen, onClose }) => {
   return createPortal(
     <div
       ref={backdropRef}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#111111]/65 backdrop-blur-[6px] p-3 sm:p-5"
+      className="fixed inset-0 z-[2147483000] flex items-center justify-center bg-[#111111]/65 backdrop-blur-[6px] p-3 sm:p-5"
       onClick={(event) => {
         if (event.target === event.currentTarget) handleRequestClose();
       }}
     >
+      <style>{`
+        html[data-academy-promo-open="true"] iframe[src*="tawk.to"],
+        html[data-academy-promo-open="true"] iframe[title="chat widget"],
+        html[data-academy-promo-open="true"] iframe[title*="tawk" i],
+        html[data-academy-promo-open="true"] [id^="tawk-"],
+        html[data-academy-promo-open="true"] [class^="tawk-"],
+        html[data-academy-promo-open="true"] body > div.widget-visible:has(iframe[title*="chat" i]),
+        html[data-academy-promo-open="true"] body > div:has(> iframe[title="chat widget"]),
+        html[data-academy-promo-open="true"] body > div:has(> iframe[src*="tawk.to"]) {
+          visibility: hidden !important;
+          opacity: 0 !important;
+          pointer-events: none !important;
+        }
+      `}</style>
+
       <div
         ref={modalRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="relative w-full max-w-[1020px] max-h-[92dvh] overflow-y-auto overflow-x-hidden md:overflow-hidden rounded-[24px] bg-[#111111] shadow-[0_28px_70px_-15px_rgba(0,0,0,0.55)] flex flex-col md:flex-row md:min-h-[510px] lg:h-[530px]"
+        className="relative w-full max-w-[1100px] max-h-[92dvh] overflow-y-auto overflow-x-hidden rounded-[24px] bg-[#111111] shadow-[0_28px_70px_-15px_rgba(0,0,0,0.55)] flex flex-col md:flex-row md:min-h-[580px] lg:min-h-[595px]"
       >
         {/* Top-Right Circular White Close Button */}
         <button
@@ -334,40 +419,8 @@ const AcademyPromotionModal = ({ isOpen, onClose }) => {
           <X size={18} strokeWidth={2.2} />
         </button>
 
-        {/* Left Panel (~52%): Matte Black & Charcoal Editorial Content */}
-        <div className="relative md:w-[52%] shrink-0 bg-gradient-to-br from-[#111111] via-[#161616] to-[#1C1C1C] text-white px-5 py-6 sm:px-8 sm:py-7 lg:px-10 lg:py-8 flex flex-col justify-center overflow-hidden">
-          {/* Subtle Decorative Dotted Pattern (Top-Right of Left Panel) */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-4 right-10 h-28 w-28 opacity-40"
-            style={{
-              backgroundImage:
-                "radial-gradient(rgba(249, 115, 22, 0.35) 1.25px, transparent 1.25px)",
-              backgroundSize: "14px 14px",
-            }}
-          />
-
-          {/* Subtle Bottom-Left Orange Decorative Curve */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 220 140"
-            fill="none"
-            className="pointer-events-none absolute -bottom-2 -left-2 h-28 w-44 opacity-35"
-          >
-            <path
-              d="M-10 130 C 45 125, 110 85, 155 20"
-              stroke="#EA580C"
-              strokeWidth="1.75"
-              strokeDasharray="5 6"
-            />
-            <path
-              d="M-10 145 C 65 138, 145 92, 200 10"
-              stroke="#F97316"
-              strokeOpacity="0.45"
-              strokeWidth="1.25"
-            />
-          </svg>
-
+        {/* Left Panel (~55%): Matte Black & Charcoal Editorial Content */}
+        <div className="relative md:w-[55%] shrink-0 bg-gradient-to-br from-[#111111] via-[#161616] to-[#1C1C1C] text-white px-5 py-6 sm:px-8 sm:py-7 lg:pl-9 lg:pr-11 lg:py-7 flex flex-col justify-center overflow-hidden">
           {/* Smooth Curved Orange Divider Between Left and Right Panels */}
           <svg
             aria-hidden="true"
@@ -388,72 +441,87 @@ const AcademyPromotionModal = ({ isOpen, onClose }) => {
             />
           </svg>
 
-          {/* Top: CCWS Academy Logo */}
-          <div className="promo-stagger relative z-10 pr-10 md:pr-4">
-            <img
-              src={academyLogo}
-              alt="CCWS Academy"
-              className="h-12 sm:h-14 lg:h-16 w-auto object-contain object-left"
-            />
-          </div>
-
-          {/* Center: Intro Heading, Description, Benefits & CTAs */}
-          <div className="relative z-10 mt-3 sm:mt-3.5 lg:mt-4 md:pr-6">
-            <p className="promo-stagger text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#F97316]">
-              Introducing
+          <div className="relative z-10 flex flex-col md:pr-4">
+            {/* 1. Eyebrow Heading */}
+            <p className="promo-stagger pr-10 md:pr-0 text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F97316]">
+              INTRODUCING THE FUTURE OF TECH LEARNING
             </p>
 
-            <h2
-              id={titleId}
-              className="promo-stagger mt-1.5 flex flex-wrap items-center gap-2.5 text-[28px] sm:text-[34px] lg:text-[38px] font-bold leading-[1.12] tracking-[-0.03em]"
-            >
-              <span className="text-white">CCWS</span>{" "}
-              <span className="text-[#F97316]">Academy</span>
-              <span
-                aria-hidden="true"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#F97316]/15 text-[#F97316]"
-              >
-                <GraduationCap size={19} strokeWidth={2} />
-              </span>
-            </h2>
-
-            <p
-              id={descriptionId}
-              className="promo-stagger mt-3 max-w-[440px] text-sm sm:text-[15px] leading-[1.6] text-white/80"
-            >
-              A hands-on learning platform to build real skills, real projects,
-              and a real career in tech.
-            </p>
-
-            {/* Three Horizontally Aligned Benefits with Thin Vertical Separators */}
-            <div className="promo-stagger mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-0 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-3 sm:divide-x sm:divide-white/15">
-              {benefits.map((item) => {
-                const IconComponent = item.icon;
-                return (
-                  <div
-                    key={item.label}
-                    className="flex items-center gap-2 sm:px-3 first:sm:pl-1 last:sm:pr-1"
-                  >
-                    <IconComponent
-                      size={16}
-                      strokeWidth={2}
-                      aria-hidden="true"
-                      className="shrink-0 text-[#F97316]"
-                    />
-                    <span className="text-xs font-medium leading-tight text-white">
-                      {item.label}
-                    </span>
-                  </div>
-                );
-              })}
+            {/* 2. Prominent CCWS Academy White Logo */}
+            <div className="promo-stagger mt-3 pr-10 md:pr-0">
+              <img
+                src={academyLogo}
+                alt="CCWS Academy"
+                className="h-11 sm:h-12 lg:h-[52px] w-auto object-contain object-left"
+              />
             </div>
 
-            {/* CTA Buttons */}
-            <div className="promo-cta-group mt-6 flex flex-col sm:flex-row sm:items-center gap-3">
+            {/* 3. Main Headline */}
+            <h2
+              id={titleId}
+              className="promo-stagger mt-3.5 text-[24px] sm:text-[28px] lg:text-[31px] font-bold leading-[1.16] tracking-[-0.025em]"
+            >
+              <span className="block text-white">Don&apos;t Just Learn Code.</span>
+              <span className="block text-[#F97316]">Build Your Future.</span>
+            </h2>
+
+            {/* 4. Description */}
+            <p
+              id={descriptionId}
+              className="promo-stagger mt-3 max-w-[505px] text-[13px] sm:text-[13.5px] leading-[1.7] text-white/75"
+            >
+              Turn your passion for technology into real-world skills. Learn from
+              industry professionals, build live projects, and gain the practical
+              experience you need to launch your career in tech.
+            </p>
+
+            {/* 5. Our Learning Approach & Three Benefits */}
+            <div className="promo-stagger mt-[22px] sm:mt-6">
+              <p className="text-[10px] sm:text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#F97316]">
+                OUR LEARNING APPROACH
+              </p>
+
+              <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                {benefits.map((item) => {
+                  const IconComponent = item.icon;
+                  return (
+                    <div
+                      key={item.label}
+                      className="flex h-full items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 transition-colors duration-200 hover:border-[#F97316]/35"
+                    >
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F97316]/12 text-[#F97316]">
+                        <IconComponent
+                          size={14}
+                          strokeWidth={2.1}
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <span className="text-[11.5px] font-medium leading-tight text-white/95">
+                        {item.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 6. Credibility Section */}
+            <div className="promo-stagger mt-4 sm:mt-[18px] border-t border-white/10 pt-3.5">
+              <p className="text-[10px] sm:text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#F97316]">
+                BACKED BY CODE CRAFTER WEB SOLUTIONS
+              </p>
+              <p className="mt-1.5 text-[12px] sm:text-[12.5px] leading-[1.55] text-white/65">
+                Learn from a team building real-world technology solutions and
+                digital products.
+              </p>
+            </div>
+
+            {/* 7. CTA Buttons */}
+            <div className="promo-cta-group mt-5 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={handleExploreAcademy}
-                className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#F97316] px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_-6px_rgba(249,115,22,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#EA580C] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
+                className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#F97316] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-6px_rgba(249,115,22,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#EA580C] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F97316]"
               >
                 <span>Explore CCWS Academy</span>
                 <ArrowUpRight
@@ -467,7 +535,7 @@ const AcademyPromotionModal = ({ isOpen, onClose }) => {
               <button
                 type="button"
                 onClick={() => handleRequestClose()}
-                className="group inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#111111] transition-all duration-300 hover:bg-[#FFF5EB] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="group inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#111111] transition-all duration-300 hover:bg-[#FFF5EB] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <span>Continue to Home</span>
                 <ArrowRight
@@ -478,96 +546,85 @@ const AcademyPromotionModal = ({ isOpen, onClose }) => {
                 />
               </button>
             </div>
-          </div>
 
-          {/* Bottom Tagline */}
-          <div className="promo-stagger relative z-10 mt-5 sm:mt-6 flex items-center gap-3 pt-3 border-t border-white/10 md:pr-6">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white">
-              LEARN<span className="text-[#F97316]">.</span> BUILD
-              <span className="text-[#F97316]">.</span> GROW
-              <span className="text-[#F97316]">.</span>
-            </p>
+            {/* 8. Bottom Tagline */}
+            <div className="promo-stagger mt-4 sm:mt-[18px] border-t border-white/10 pt-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white">
+                LEARN<span className="text-[#F97316]">.</span> BUILD
+                <span className="text-[#F97316]">.</span> GROW
+                <span className="text-[#F97316]">.</span>
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Right Panel (~48%): Warm Cream Visual Stage with Student Image & Floating Badges */}
-        <div className="relative md:w-[48%] bg-[#FFF5EB] px-3 pt-4 pb-4 sm:px-5 sm:pt-5 sm:pb-5 md:px-3.5 md:pt-4 md:pb-4 flex items-center justify-center overflow-hidden">
-          {/* Very Subtle Orange Radial Glow Behind Student Image */}
+        {/* Right Panel (~45%): Warm Cream Visual Stage with Classroom Image, Orbital Rings & Floating Badges */}
+        <div className="relative md:w-[45%] bg-[#FFF5EB] px-4 py-6 sm:px-6 sm:py-7 md:pl-5 md:pr-4 md:pt-12 md:pb-6 lg:pl-5 lg:pr-4 lg:pt-12 lg:pb-7 flex items-center justify-center overflow-hidden">
+          {/* Enhanced Soft Orange Radial Background Glow */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 m-auto h-[88%] w-[88%] rounded-full"
+            className="pointer-events-none absolute inset-0 m-auto h-[94%] w-[94%] rounded-full"
             style={{
               background:
-                "radial-gradient(circle at 52% 50%, rgba(249, 115, 22, 0.16) 0%, rgba(234, 88, 12, 0.06) 46%, rgba(255, 245, 235, 0) 74%)",
+                "radial-gradient(circle at 50% 50%, rgba(249, 115, 22, 0.24) 0%, rgba(234, 88, 12, 0.1) 48%, rgba(255, 245, 235, 0) 76%)",
             }}
           />
 
-          {/* Refined Orange Decorative Orbital Lines */}
+          {/* Larger, More Visible Orange Decorative Orbital Rings */}
           <svg
             aria-hidden="true"
-            viewBox="0 0 440 440"
+            viewBox="0 0 480 480"
             fill="none"
-            className="pointer-events-none absolute inset-0 m-auto h-[95%] w-[95%] opacity-65"
+            className="pointer-events-none absolute inset-0 m-auto h-[112%] w-[112%] sm:h-[114%] sm:w-[114%]"
           >
             <g className="promo-orbit-ring">
               <ellipse
-                cx="220"
-                cy="220"
-                rx="202"
-                ry="146"
+                cx="240"
+                cy="240"
+                rx="224"
+                ry="178"
                 stroke="#F97316"
-                strokeOpacity="0.24"
-                strokeWidth="1.2"
+                strokeOpacity="0.46"
+                strokeWidth="1.5"
                 strokeDasharray="5 7"
-                transform="rotate(-14 220 220)"
+                transform="rotate(-14 240 240)"
               />
               <ellipse
-                cx="220"
-                cy="220"
-                rx="184"
-                ry="172"
-                stroke="#EA580C"
-                strokeOpacity="0.14"
-                strokeWidth="0.9"
-                transform="rotate(16 220 220)"
+                cx="240"
+                cy="240"
+                rx="206"
+                ry="194"
+                stroke="#F97316"
+                strokeOpacity="0.3"
+                strokeWidth="1.5"
+                transform="rotate(16 240 240)"
               />
-              <circle cx="48" cy="155" r="3" fill="#F97316" fillOpacity="0.45" />
-              <circle cx="388" cy="275" r="2.5" fill="#EA580C" fillOpacity="0.4" />
+              <circle cx="42" cy="168" r="3.5" fill="#F97316" fillOpacity="0.6" />
+              <circle
+                cx="432"
+                cy="304"
+                r="3"
+                fill="#EA580C"
+                fillOpacity="0.5"
+              />
             </g>
           </svg>
 
-          {/* Subtle Dotted Pattern in Bottom-Right */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-2.5 right-3 h-20 w-24 opacity-30"
-            style={{
-              backgroundImage:
-                "radial-gradient(rgba(234, 88, 12, 0.35) 1.25px, transparent 1.25px)",
-              backgroundSize: "12px 12px",
-            }}
-          />
-
-          {/* Main Student Group Visual Stage */}
-          <div className="relative z-10 w-full max-w-[475px] pt-7 pb-4 sm:pt-8 sm:pb-5">
-            <div
-              className="promo-image-reveal relative mx-auto w-full"
-              style={{
-                maskImage:
-                  "radial-gradient(ellipse 88% 86% at 52% 52%, #000 58%, rgba(0, 0, 0, 0.65) 78%, transparent 100%)",
-                WebkitMaskImage:
-                  "radial-gradient(ellipse 88% 86% at 52% 52%, #000 58%, rgba(0, 0, 0, 0.65) 78%, transparent 100%)",
-              }}
-            >
+          {/* Main Classroom Visual Stage with Corner Floating Badges */}
+          <div className="relative z-10 w-full py-5 sm:py-6">
+            <div className="promo-image-reveal overflow-hidden rounded-[20px] border border-[#F97316]/25 bg-[#161616]/5 shadow-[0_22px_50px_-14px_rgba(17,17,17,0.24)]">
               <img
-                src={studentGroupImg}
-                alt="CCWS Academy students collaborating around a laptop"
+                src={classroomTrainingImg}
+                alt="Students collaborating with a mentor on live coding projects in the CCWS Academy classroom"
+                width={1600}
+                height={1073}
                 loading="eager"
                 decoding="async"
-                className="block h-auto w-full select-none object-contain mix-blend-multiply pointer-events-none"
+                className="block h-auto w-full lg:h-[330px] min-[1160px]:h-[360px] select-none object-cover object-[84%_center] pointer-events-none"
               />
             </div>
 
-            {/* Separate Floating Technology Badges (kept clear of student faces) */}
+            {/* Four Floating Technology Badges Around Image Corners */}
             {floatingBadges.map((badge) => {
               const IconComponent = badge.icon;
               return (
