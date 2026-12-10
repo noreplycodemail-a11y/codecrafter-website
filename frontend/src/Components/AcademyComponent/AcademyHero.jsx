@@ -62,171 +62,180 @@ const AcademyHero = ({ onEnquireClick }) => {
   const circleGradId = useId();
 
   useLayoutEffect(() => {
+    if (!heroRef.current || !orbitStageRef.current) return;
+
     const media = gsap.matchMedia();
 
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const stageEl = orbitStageRef.current;
-      if (!stageEl) return;
+      if (!heroRef.current || !stageEl) return;
 
-      const ctx = gsap.context(() => {
-        const tl = gsap.timeline({
-          defaults: {
-            ease: "power3.out",
-          },
-        });
+      const ctx = gsap.context(() => {}, heroRef);
 
-        tl.fromTo(
-          ".academy-eyebrow",
-          { y: 14, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" },
-          0
-        )
-          .fromTo(
-            ".academy-heading-line",
-            { yPercent: 110 },
-            {
-              yPercent: 0,
-              duration: 0.9,
-              stagger: 0.18,
+      try {
+        ctx.add(() => {
+          const tl = gsap.timeline({
+            defaults: {
               ease: "power3.out",
             },
-            0.14
-          )
-          .fromTo(
-            ".academy-heading-dot",
-            { scale: 0.4, opacity: 0 },
-            {
-              scale: 1,
-              opacity: 1,
-              duration: 0.36,
-              ease: "power3.out",
-            },
-            1.3
-          )
-          .fromTo(
-            ".academy-description",
-            { y: 16, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.65,
-              ease: "power3.out",
-            },
-            0.48
-          )
-          .fromTo(
-            ".academy-cta-btn",
-            { y: 16, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.55,
-              stagger: 0.12,
-              ease: "power3.out",
-            },
-            0.72
-          )
-          .from(
-            ".academy-orbit-circle",
-            {
-              scale: 0.84,
-              opacity: 0,
-              duration: 0.85,
-              transformOrigin: "center center",
-            },
-            0.12
-          )
-          .from(
-            ".academy-orbit-rings",
-            {
-              scale: 0.92,
-              opacity: 0,
-              duration: 0.85,
-              transformOrigin: "center center",
-            },
-            0.22
-          )
-          .fromTo(
-            ".academy-orbit-student",
-            {
-              clipPath: "inset(100% 0% 0% 0%)",
-              y: 22,
-              opacity: 0.3,
-            },
-            {
-              clipPath: "inset(0% 0% 0% 0%)",
-              y: 0,
-              opacity: 1,
-              duration: 0.9,
-            },
-            0.26
-          )
-          .from(
-            ".academy-orbit-float-item",
-            {
-              y: 18,
-              scale: 0.94,
-              opacity: 0,
-              duration: 0.55,
-              stagger: 0.11,
-            },
-            0.46
-          )
-          .from(
-            ".academy-mini-code-line",
-            {
-              clipPath: "inset(0 100% 0 0)",
-              duration: 0.48,
-              ease: "none",
-              stagger: 0.18,
-            },
-            0.72
-          );
+          });
 
-        // Slow orbital stroke glide along elliptical tracks
-        gsap.to(".academy-orbit-track-1", {
-          strokeDashoffset: -180,
-          duration: 28,
-          ease: "none",
-          repeat: -1,
-        });
+          tl.fromTo(
+            ".academy-eyebrow",
+            { y: 14, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" },
+            0
+          )
+            .fromTo(
+              ".academy-heading-line",
+              { yPercent: 110 },
+              {
+                yPercent: 0,
+                duration: 0.9,
+                stagger: 0.18,
+                ease: "power3.out",
+              },
+              0.14
+            )
+            .fromTo(
+              ".academy-heading-dot",
+              { scale: 0.4, opacity: 0 },
+              {
+                scale: 1,
+                opacity: 1,
+                duration: 0.36,
+                ease: "power3.out",
+              },
+              1.3
+            )
+            .fromTo(
+              ".academy-description",
+              { y: 16, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.65,
+                ease: "power3.out",
+              },
+              0.48
+            )
+            .fromTo(
+              ".academy-cta-btn",
+              { y: 16, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.55,
+                stagger: 0.12,
+                ease: "power3.out",
+              },
+              0.72
+            )
+            .from(
+              ".academy-orbit-circle",
+              {
+                scale: 0.84,
+                opacity: 0,
+                duration: 0.85,
+                transformOrigin: "center center",
+              },
+              0.12
+            )
+            .from(
+              ".academy-orbit-rings",
+              {
+                scale: 0.92,
+                opacity: 0,
+                duration: 0.85,
+                transformOrigin: "center center",
+              },
+              0.22
+            )
+            .fromTo(
+              ".academy-orbit-student",
+              {
+                clipPath: "inset(100% 0% 0% 0%)",
+                y: 22,
+                opacity: 0.3,
+              },
+              {
+                clipPath: "inset(0% 0% 0% 0%)",
+                y: 0,
+                opacity: 1,
+                duration: 0.9,
+              },
+              0.26
+            )
+            .from(
+              ".academy-orbit-float-item",
+              {
+                y: 18,
+                scale: 0.94,
+                opacity: 0,
+                duration: 0.55,
+                stagger: 0.11,
+              },
+              0.46
+            )
+            .from(
+              ".academy-mini-code-line",
+              {
+                clipPath: "inset(0 100% 0 0)",
+                duration: 0.48,
+                ease: "none",
+                stagger: 0.18,
+              },
+              0.72
+            );
 
-        gsap.to(".academy-orbit-track-2", {
-          strokeDashoffset: 180,
-          duration: 36,
-          ease: "none",
-          repeat: -1,
-        });
+          // Slow orbital stroke glide along elliptical tracks
+          gsap.to(".academy-orbit-track-1", {
+            strokeDashoffset: -180,
+            duration: 28,
+            ease: "none",
+            repeat: -1,
+          });
 
-        // Gentle independent floating motion on each card
-        const floatConfigs = [
-          { y: -5, duration: 3.1, delay: 0.1 },
-          { y: 5, duration: 3.5, delay: 0.45 },
-          { y: -4, duration: 2.9, delay: 0.7 },
-          { y: 4, duration: 3.3, delay: 0.25 },
-        ];
-        const bobEls = gsap.utils.toArray(".academy-orbit-float-bob", stageEl);
-        bobEls.forEach((el, idx) => {
-          const cfg = floatConfigs[idx % floatConfigs.length];
-          gsap.to(el, {
-            y: cfg.y,
-            duration: cfg.duration,
-            delay: cfg.delay,
-            ease: "sine.inOut",
+          gsap.to(".academy-orbit-track-2", {
+            strokeDashoffset: 180,
+            duration: 36,
+            ease: "none",
+            repeat: -1,
+          });
+
+          // Gentle independent floating motion on each card
+          const floatConfigs = [
+            { y: -5, duration: 3.1, delay: 0.1 },
+            { y: 5, duration: 3.5, delay: 0.45 },
+            { y: -4, duration: 2.9, delay: 0.7 },
+            { y: 4, duration: 3.3, delay: 0.25 },
+          ];
+          const bobEls = gsap.utils.toArray(".academy-orbit-float-bob", stageEl);
+          bobEls.forEach((el, idx) => {
+            const cfg = floatConfigs[idx % floatConfigs.length];
+            gsap.to(el, {
+              y: cfg.y,
+              duration: cfg.duration,
+              delay: cfg.delay,
+              ease: "sine.inOut",
+              repeat: -1,
+              yoyo: true,
+            });
+          });
+
+          // Cursor blink inside compact developer.js editor
+          gsap.to(".academy-mini-cursor", {
+            autoAlpha: 0,
+            duration: 0.48,
+            ease: "steps(1)",
             repeat: -1,
             yoyo: true,
           });
         });
-
-        // Cursor blink inside compact developer.js editor
-        gsap.to(".academy-mini-cursor", {
-          autoAlpha: 0,
-          duration: 0.48,
-          ease: "steps(1)",
-          repeat: -1,
-          yoyo: true,
-        });
-      }, heroRef);
+      } catch (error) {
+        ctx.revert();
+        console.error("AcademyHero animation initialization failed:", error);
+      }
 
       return () => ctx.revert();
     });
@@ -273,16 +282,16 @@ const AcademyHero = ({ onEnquireClick }) => {
             <div className="academy-eyebrow mb-4 sm:mb-5 inline-flex items-center gap-2 rounded-full border border-[#004654]/15 bg-[#004654]/5 px-3.5 py-1.5">
               <span className="h-2 w-2 rounded-full bg-[#EA580C]" />
               <span className="text-[11px] font-semibold tracking-[0.1em] text-[#004654] sm:text-xs">
-                // CODING ACADEMY
+                // CCWS ACADEMY
               </span>
             </div>
 
-            <h1 className="text-[clamp(2.85rem,5.4vw,4.5rem)] font-semibold leading-[1.15] tracking-[-0.045em] text-[#080F20]">
+            <h1 className="text-[clamp(2.85rem,5.4vw,4.5rem)] font-semibold leading-[1.15] tracking-[-0.045em] text-[#111111]">
               <span className="block overflow-hidden pb-[0.16em] -mb-[0.12em]">
                 <span className="academy-heading-line block">Learn to Code.</span>
               </span>
               <span className="block overflow-hidden pb-[0.16em] -mb-[0.12em]">
-                <span className="academy-heading-line block text-[#004654]">
+                <span className="academy-heading-line block text-[#EA580C]">
                   Build Real Projects.
                 </span>
               </span>
@@ -311,7 +320,7 @@ const AcademyHero = ({ onEnquireClick }) => {
                       onEnquireClick();
                     }
                   }}
-                  className="group inline-flex items-center justify-center gap-2.5 rounded-xl border border-transparent bg-[#004654] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(0,70,84,0.16)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#00343E] hover:shadow-[0_12px_26px_rgba(0,70,84,0.22)]"
+                  className="group inline-flex items-center justify-center gap-2.5 rounded-xl border border-transparent bg-[#C2410C] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(194,65,12,0.2)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#9A3412] hover:shadow-[0_12px_26px_rgba(154,52,18,0.26)]"
                 >
                   <span>Book Free Demo Class</span>
                   <ArrowUpRight

@@ -80,6 +80,8 @@ const AcademyRoadmap = () => {
   }, []);
 
   useLayoutEffect(() => {
+    if (!sectionRef.current) return;
+
     updateVerticalTrack();
 
     const timelineEl = timelineRef.current;
@@ -96,75 +98,88 @@ const AcademyRoadmap = () => {
     media.add("(prefers-reduced-motion: no-preference)", () => {
       if (!sectionRef.current) return;
 
-      const ctx = gsap.context(() => {
-        const tl = gsap.timeline({
-          defaults: { ease: "power3.out" },
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 80%",
-            once: true,
-          },
-        });
+      const ctx = gsap.context(() => {}, sectionRef);
 
-        tl.fromTo(
-          ".roadmap-eyebrow",
-          { y: 14, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 0.5 },
-          0
-        )
-          .fromTo(
-            ".roadmap-heading-reveal",
-            { y: 18, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 0.65 },
-            0.1
-          )
-          .fromTo(
-            ".roadmap-subtitle-reveal",
-            { y: 16, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 0.6 },
-            0.22
-          )
-          .call(() => setActiveIndex(0), null, 0.35)
-          .fromTo(
-            horizontalProgressRef.current,
-            { scaleX: 0 },
-            { scaleX: 1, duration: 1.45, ease: "power2.inOut" },
-            0.35
-          )
-          .fromTo(
-            verticalProgressRef.current,
-            { scaleY: 0 },
-            { scaleY: 1, duration: 1.45, ease: "power2.inOut" },
-            0.35
-          );
+      try {
+        ctx.add(() => {
+          const tl = gsap.timeline({
+            defaults: { ease: "power3.out" },
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 80%",
+              once: true,
+            },
+          });
 
-        const stageEls = gsap.utils.toArray(".roadmap-stage", sectionRef.current);
-        stageEls.forEach((stageEl, index) => {
-          const stepTime = 0.35 + index * 0.32;
-          const iconEl = stageEl.querySelector(".roadmap-icon-reveal");
-
-          tl.call(() => setActiveIndex(index), null, stepTime).fromTo(
-            stageEl,
-            { y: 16, autoAlpha: 0 },
+          tl.fromTo(
+            ".roadmap-eyebrow",
+            { y: 14, autoAlpha: 0 },
             { y: 0, autoAlpha: 1, duration: 0.5 },
-            stepTime
-          );
+            0
+          )
+            .fromTo(
+              ".roadmap-heading-reveal",
+              { y: 18, autoAlpha: 0 },
+              { y: 0, autoAlpha: 1, duration: 0.65 },
+              0.1
+            )
+            .fromTo(
+              ".roadmap-subtitle-reveal",
+              { y: 16, autoAlpha: 0 },
+              { y: 0, autoAlpha: 1, duration: 0.6 },
+              0.22
+            )
+            .call(() => setActiveIndex(0), null, 0.35);
 
-          if (iconEl) {
+          if (horizontalProgressRef.current) {
             tl.fromTo(
-              iconEl,
-              { scale: 0.9 },
-              {
-                scale: 1,
-                duration: 0.5,
-                ease: "power3.out",
-                transformOrigin: "center center",
-              },
-              stepTime
+              horizontalProgressRef.current,
+              { scaleX: 0 },
+              { scaleX: 1, duration: 1.45, ease: "power2.inOut" },
+              0.35
             );
           }
+
+          if (verticalProgressRef.current) {
+            tl.fromTo(
+              verticalProgressRef.current,
+              { scaleY: 0 },
+              { scaleY: 1, duration: 1.45, ease: "power2.inOut" },
+              0.35
+            );
+          }
+
+          const stageEls = gsap.utils.toArray(".roadmap-stage", sectionRef.current);
+          stageEls.forEach((stageEl, index) => {
+            const stepTime = 0.35 + index * 0.32;
+            const iconEl = stageEl.querySelector(".roadmap-icon-reveal");
+
+            tl.call(() => setActiveIndex(index), null, stepTime).fromTo(
+              stageEl,
+              { y: 16, autoAlpha: 0 },
+              { y: 0, autoAlpha: 1, duration: 0.5 },
+              stepTime
+            );
+
+            if (iconEl) {
+              tl.fromTo(
+                iconEl,
+                { scale: 0.9 },
+                {
+                  scale: 1,
+                  duration: 0.5,
+                  ease: "power3.out",
+                  transformOrigin: "center center",
+                },
+                stepTime
+              );
+            }
+          });
         });
-      }, sectionRef);
+      } catch (error) {
+        ctx.revert();
+        console.error("AcademyRoadmap animation initialization failed:", error);
+      }
 
       return () => ctx.revert();
     });
@@ -197,7 +212,7 @@ const AcademyRoadmap = () => {
 
           <h2 className="roadmap-heading-reveal mt-3.5 text-3xl font-semibold leading-[1.15] tracking-[-0.03em] text-white sm:text-4xl lg:text-[42px]">
             From Your First Line of Code to{" "}
-            <span className="text-[#A4DCE5]">
+            <span className="text-[#FB923C]">
               Your First Career Opportunity.
             </span>
           </h2>

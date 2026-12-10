@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import AcademyHero from "../Components/AcademyComponent/AcademyHero";
 import AcademyAbout from "../Components/AcademyComponent/AcademyAbout";
 import AcademyCourses from "../Components/AcademyComponent/AcademyCourses";
@@ -13,8 +13,19 @@ import AcademyEnquiryModal from "../Components/AcademyComponent/AcademyEnquiryMo
 const Academy = () => {
   const [isEnquiryModalOpen, setIsEnquiryModalOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState("");
+  const hasAutoOpenedRef = useRef(false);
+  const autoPopupTimerRef = useRef(null);
 
-  const handleOpenEnquiry = () => {
+  const clearAutoPopupTimer = useCallback(() => {
+    if (autoPopupTimerRef.current !== null) {
+      window.clearTimeout(autoPopupTimerRef.current);
+      autoPopupTimerRef.current = null;
+    }
+  }, []);
+
+  const handleOpenEnquiry = useCallback(() => {
+    hasAutoOpenedRef.current = true;
+    clearAutoPopupTimer();
     try {
       const savedCategory = window.sessionStorage.getItem(
         "academySelectedCategory"
@@ -24,28 +35,51 @@ const Academy = () => {
       // Ignore storage errors
     }
     setIsEnquiryModalOpen(true);
-  };
+  }, [clearAutoPopupTimer]);
 
-  const handleOpenCourseEnquiry = (course) => {
-    const selectedCourse = course || "";
+  const handleOpenCourseEnquiry = useCallback(
+    (course) => {
+      hasAutoOpenedRef.current = true;
+      clearAutoPopupTimer();
+      const selectedCourse = course || "";
 
-    try {
-      if (selectedCourse) {
-        window.sessionStorage.setItem(
-          "academySelectedCategory",
-          selectedCourse
-        );
-      } else {
-        window.sessionStorage.removeItem("academySelectedCategory");
+      try {
+        if (selectedCourse) {
+          window.sessionStorage.setItem(
+            "academySelectedCategory",
+            selectedCourse
+          );
+        } else {
+          window.sessionStorage.removeItem("academySelectedCategory");
+        }
+        window.sessionStorage.removeItem("academySelectedSlug");
+      } catch (error) {
+        console.warn("Unable to update the saved Academy course selection.", error);
       }
-      window.sessionStorage.removeItem("academySelectedSlug");
-    } catch (error) {
-      console.warn("Unable to update the saved Academy course selection.", error);
-    }
 
-    setSelectedCourse(selectedCourse);
-    setIsEnquiryModalOpen(true);
-  };
+      setSelectedCourse(selectedCourse);
+      setIsEnquiryModalOpen(true);
+    },
+    [clearAutoPopupTimer]
+  );
+
+  const handleCloseEnquiry = useCallback(() => {
+    setIsEnquiryModalOpen(false);
+  }, []);
+
+  useEffect(() => {
+    if (hasAutoOpenedRef.current) return undefined;
+
+    autoPopupTimerRef.current = window.setTimeout(() => {
+      autoPopupTimerRef.current = null;
+      if (hasAutoOpenedRef.current) return;
+      handleOpenEnquiry();
+    }, 1000);
+
+    return () => {
+      clearAutoPopupTimer();
+    };
+  }, [clearAutoPopupTimer, handleOpenEnquiry]);
 
   return (
     <main id="main-content">
@@ -84,7 +118,7 @@ const Academy = () => {
       {isEnquiryModalOpen && (
         <AcademyEnquiryModal
           isOpen={isEnquiryModalOpen}
-          onClose={() => setIsEnquiryModalOpen(false)}
+          onClose={handleCloseEnquiry}
           defaultCourse={selectedCourse}
         />
       )}

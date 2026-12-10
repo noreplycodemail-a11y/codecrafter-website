@@ -188,6 +188,8 @@ const AcademyWhyChoose = () => {
   }, []);
 
   useLayoutEffect(() => {
+    if (!sectionRef.current) return;
+
     updateConnectors();
 
     const gridEl = gridRef.current;
@@ -204,88 +206,95 @@ const AcademyWhyChoose = () => {
     media.add("(prefers-reduced-motion: no-preference)", () => {
       if (!sectionRef.current) return;
 
-      const ctx = gsap.context(() => {
-        const tl = gsap.timeline({
-          defaults: { ease: "power3.out" },
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 80%",
-            once: true,
-          },
-        });
+      const ctx = gsap.context(() => {}, sectionRef);
 
-        tl.fromTo(
-          ".why-eyebrow",
-          { y: 14, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.6 },
-          0
-        )
-          .fromTo(
-            ".why-heading-line",
-            { yPercent: 110 },
-            { yPercent: 0, duration: 0.85 },
-            0.12
-          )
-          .fromTo(
-            ".why-description",
-            { y: 16, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.65 },
-            0.28
-          )
-          .fromTo(
-            ".why-illustration-reveal",
-            { scale: 0.93, opacity: 0 },
-            {
-              scale: 1,
-              opacity: 1,
-              duration: 0.85,
-              transformOrigin: "center center",
+      try {
+        ctx.add(() => {
+          const tl = gsap.timeline({
+            defaults: { ease: "power3.out" },
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 80%",
+              once: true,
             },
-            0.25
-          )
-          .fromTo(
-            ".why-connector-mask-path",
-            { strokeDashoffset: 1 },
-            {
-              strokeDashoffset: 0,
-              duration: 0.75,
-              stagger: 0.1,
-              ease: "power3.out",
-            },
-            0.5
-          )
-          .fromTo(
-            ".why-connector-dot",
-            { opacity: 0 },
-            {
-              opacity: 1,
-              duration: 0.35,
-              stagger: 0.06,
-            },
-            0.62
-          )
-          .fromTo(
-            ".why-benefit-left",
-            { x: -26, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.7, stagger: 0.15 },
-            0.45
-          )
-          .fromTo(
-            ".why-benefit-right",
-            { x: 26, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.7, stagger: 0.15 },
-            0.45
-          );
+          });
 
-        // Slow, subtle rotation on the dashed circular outline only
-        gsap.to(".why-halo-ring", {
-          rotation: 360,
-          duration: 56,
-          ease: "none",
-          repeat: -1,
-          transformOrigin: "center center",
+          tl.fromTo(
+            ".why-eyebrow",
+            { y: 14, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.6 },
+            0
+          )
+            .fromTo(
+              ".why-heading-line",
+              { yPercent: 110 },
+              { yPercent: 0, duration: 0.85 },
+              0.12
+            )
+            .fromTo(
+              ".why-description",
+              { y: 16, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.65 },
+              0.28
+            )
+            .fromTo(
+              ".why-illustration-reveal",
+              { scale: 0.93, opacity: 0 },
+              {
+                scale: 1,
+                opacity: 1,
+                duration: 0.85,
+                transformOrigin: "center center",
+              },
+              0.25
+            )
+            .fromTo(
+              ".why-connector-mask-path",
+              { strokeDashoffset: 1 },
+              {
+                strokeDashoffset: 0,
+                duration: 0.75,
+                stagger: 0.1,
+                ease: "power3.out",
+              },
+              0.5
+            )
+            .fromTo(
+              ".why-connector-dot",
+              { opacity: 0 },
+              {
+                opacity: 1,
+                duration: 0.35,
+                stagger: 0.06,
+              },
+              0.62
+            )
+            .fromTo(
+              ".why-benefit-left",
+              { x: -26, opacity: 0 },
+              { x: 0, opacity: 1, duration: 0.7, stagger: 0.15 },
+              0.45
+            )
+            .fromTo(
+              ".why-benefit-right",
+              { x: 26, opacity: 0 },
+              { x: 0, opacity: 1, duration: 0.7, stagger: 0.15 },
+              0.45
+            );
+
+          // Slow, subtle rotation on the dashed circular outline only
+          gsap.to(".why-halo-ring", {
+            rotation: 360,
+            duration: 56,
+            ease: "none",
+            repeat: -1,
+            transformOrigin: "center center",
+          });
         });
-      }, sectionRef);
+      } catch (error) {
+        ctx.revert();
+        console.error("AcademyWhyChoose animation initialization failed:", error);
+      }
 
       return () => ctx.revert();
     });
@@ -313,11 +322,11 @@ const AcademyWhyChoose = () => {
             </span>
           </div>
 
-          <h2 className="text-3xl font-semibold leading-[1.14] tracking-[-0.03em] text-[#080F20] sm:text-4xl lg:text-[42px] xl:text-[44px]">
+          <h2 className="text-3xl font-semibold leading-[1.14] tracking-[-0.03em] text-[#111111] sm:text-4xl lg:text-[42px] xl:text-[44px]">
             <span className="block overflow-hidden pb-[0.14em] -mb-[0.1em]">
               <span className="why-heading-line block">
                 Not Just Learning.{" "}
-                <span className="text-[#004654]">
+                <span className="text-[#EA580C]">
                   Real Growth<span className="text-[#EA580C]">.</span>
                 </span>
               </span>

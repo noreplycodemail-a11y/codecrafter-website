@@ -458,71 +458,82 @@ const AcademyTechnologies = () => {
   }, []);
 
   useLayoutEffect(() => {
+    if (!sectionRef.current) return;
+
     const media = gsap.matchMedia();
 
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      const ctx = gsap.context(() => {
-        const tl = gsap.timeline({
-          defaults: { ease: "power3.out" },
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 84%",
-            once: true,
-          },
-        });
+      if (!sectionRef.current) return;
 
-        tl.from(".tech-eyebrow", {
-          y: 12,
-          opacity: 0,
-          duration: 0.45,
-        })
-          .from(
-            ".tech-heading-line",
-            {
-              yPercent: 108,
-              duration: 0.75,
-              stagger: 0.1,
+      const ctx = gsap.context(() => {}, sectionRef);
+
+      try {
+        ctx.add(() => {
+          const tl = gsap.timeline({
+            defaults: { ease: "power3.out" },
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 84%",
+              once: true,
             },
-            "-=0.2"
-          )
-          .from(
-            ".tech-brush",
-            {
-              scaleX: 0,
-              transformOrigin: "left center",
-              opacity: 0,
-              duration: 0.5,
-            },
-            "-=0.35"
-          )
-          .from(
-            ".tech-description",
-            {
-              y: 14,
-              opacity: 0,
-              duration: 0.5,
-            },
-            "-=0.4"
-          )
-          .from(
-            ".tech-showcase",
-            {
-              y: 20,
-              opacity: 0,
-              duration: 0.6,
-            },
-            "-=0.3"
-          )
-          .from(
-            ".tech-tagline",
-            {
-              opacity: 0,
-              y: 8,
-              duration: 0.45,
-            },
-            "-=0.25"
-          );
-      }, sectionRef);
+          });
+
+          tl.from(".tech-eyebrow", {
+            y: 12,
+            opacity: 0,
+            duration: 0.45,
+          })
+            .from(
+              ".tech-heading-line",
+              {
+                yPercent: 108,
+                duration: 0.75,
+                stagger: 0.1,
+              },
+              "-=0.2"
+            )
+            .from(
+              ".tech-brush",
+              {
+                scaleX: 0,
+                transformOrigin: "left center",
+                opacity: 0,
+                duration: 0.5,
+              },
+              "-=0.35"
+            )
+            .from(
+              ".tech-description",
+              {
+                y: 14,
+                opacity: 0,
+                duration: 0.5,
+              },
+              "-=0.4"
+            )
+            .from(
+              ".tech-showcase",
+              {
+                y: 20,
+                opacity: 0,
+                duration: 0.6,
+              },
+              "-=0.3"
+            )
+            .from(
+              ".tech-tagline",
+              {
+                opacity: 0,
+                y: 8,
+                duration: 0.45,
+              },
+              "-=0.25"
+            );
+        });
+      } catch (error) {
+        ctx.revert();
+        console.error("AcademyTechnologies animation initialization failed:", error);
+      }
 
       return () => ctx.revert();
     });
@@ -585,12 +596,12 @@ const AcademyTechnologies = () => {
               </span>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-[42px] xl:text-[46px] font-semibold leading-[1.08] tracking-[-0.03em] text-[#080F20]">
+            <h2 className="text-3xl sm:text-4xl lg:text-[42px] xl:text-[46px] font-semibold leading-[1.08] tracking-[-0.03em] text-[#111111]">
               <span className="block overflow-hidden pb-[0.04em]">
                 <span className="tech-heading-line block">Learn the Tools.</span>
               </span>
               <span className="block overflow-hidden pb-[0.04em]">
-                <span className="tech-heading-line block text-[#004654]">
+                <span className="tech-heading-line block text-[#EA580C]">
                   Build What&apos;s Next
                   <span className="text-[#EA580C]">.</span>
                 </span>

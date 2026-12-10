@@ -28,120 +28,129 @@ const AcademyAbout = () => {
   const sectionRef = useRef(null);
 
   useLayoutEffect(() => {
+    if (!sectionRef.current) return;
+
     const media = gsap.matchMedia();
 
     media.add("(prefers-reduced-motion: no-preference)", () => {
       if (!sectionRef.current) return;
 
-      const ctx = gsap.context(() => {
-        // Ensure curtain overlay starts opaque before paint when motion is enabled
-        gsap.set(".about-image-curtain", {
-          opacity: 1,
-          scaleX: 1,
-          transformOrigin: "right center",
-        });
+      const ctx = gsap.context(() => {}, sectionRef);
 
-        const tl = gsap.timeline({
-          defaults: {
-            ease: "power3.out",
-          },
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 80%",
-            once: true,
-          },
-        });
+      try {
+        ctx.add(() => {
+          // Ensure curtain overlay starts opaque before paint when motion is enabled
+          gsap.set(".about-image-curtain", {
+            opacity: 1,
+            scaleX: 1,
+            transformOrigin: "right center",
+          });
 
-        // 1. Top heading & paragraph reveal
-        tl.fromTo(
-          ".about-eyebrow",
-          { y: 14, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.5 },
-          0
-        )
-          .fromTo(
-            ".about-heading-line",
-            { yPercent: 110 },
-            { yPercent: 0, duration: 0.85, stagger: 0.14 },
-            0.12
-          )
-          .fromTo(
-            ".about-description",
-            { y: 16, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.65 },
-            0.34
-          )
-          // 2. Left-to-right curtain reveal with inner image scale 1.10 -> 1
-          .fromTo(
-            ".about-image-clip",
-            { clipPath: "inset(0 100% 0 0)" },
-            {
-              clipPath: "inset(0 0% 0 0)",
-              duration: 0.65,
-              ease: "power3.inOut",
+          const tl = gsap.timeline({
+            defaults: {
+              ease: "power3.out",
             },
-            0.22
-          )
-          .fromTo(
-            ".about-image-scale",
-            { scale: 1.1 },
-            { scale: 1, duration: 1.2, ease: "power3.out" },
-            0.35
-          )
-          .to(
-            ".about-image-curtain",
-            {
-              scaleX: 0,
-              duration: 0.72,
-              ease: "power3.inOut",
-              onComplete: () => {
-                gsap.set(".about-image-curtain", { opacity: 0 });
-              },
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 80%",
+              once: true,
             },
-            0.55
-          );
+          });
 
-        // 3. Sequential numbered features reveal (stagger 0.2s)
-        const rows = gsap.utils.toArray(".about-highlight-row", sectionRef.current);
-        rows.forEach((row, index) => {
-          const rowStart = 0.42 + index * 0.2;
-          const numEl = row.querySelector(".about-highlight-num");
-          const textEl = row.querySelector(".about-highlight-text");
-          const dividerEl = row.querySelector(".about-highlight-divider");
-
-          if (numEl) {
-            tl.fromTo(
-              numEl,
+          // 1. Top heading & paragraph reveal
+          tl.fromTo(
+            ".about-eyebrow",
+            { y: 14, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.5 },
+            0
+          )
+            .fromTo(
+              ".about-heading-line",
               { yPercent: 110 },
-              { yPercent: 0, duration: 0.65, ease: "power3.out" },
-              rowStart
-            );
-          }
-
-          if (textEl) {
-            tl.fromTo(
-              textEl,
-              { x: -18, opacity: 0 },
-              { x: 0, opacity: 1, duration: 0.6, ease: "power3.out" },
-              rowStart + 0.08
-            );
-          }
-
-          if (dividerEl) {
-            tl.fromTo(
-              dividerEl,
-              { scaleX: 0 },
+              { yPercent: 0, duration: 0.85, stagger: 0.14 },
+              0.12
+            )
+            .fromTo(
+              ".about-description",
+              { y: 16, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.65 },
+              0.34
+            )
+            // 2. Left-to-right curtain reveal with inner image scale 1.10 -> 1
+            .fromTo(
+              ".about-image-clip",
+              { clipPath: "inset(0 100% 0 0)" },
               {
-                scaleX: 1,
-                duration: 0.6,
-                transformOrigin: "left center",
-                ease: "power3.out",
+                clipPath: "inset(0 0% 0 0)",
+                duration: 0.65,
+                ease: "power3.inOut",
               },
-              rowStart + 0.14
+              0.22
+            )
+            .fromTo(
+              ".about-image-scale",
+              { scale: 1.1 },
+              { scale: 1, duration: 1.2, ease: "power3.out" },
+              0.35
+            )
+            .to(
+              ".about-image-curtain",
+              {
+                scaleX: 0,
+                duration: 0.72,
+                ease: "power3.inOut",
+                onComplete: () => {
+                  gsap.set(".about-image-curtain", { opacity: 0 });
+                },
+              },
+              0.55
             );
-          }
+
+          // 3. Sequential numbered features reveal (stagger 0.2s)
+          const rows = gsap.utils.toArray(".about-highlight-row", sectionRef.current);
+          rows.forEach((row, index) => {
+            const rowStart = 0.42 + index * 0.2;
+            const numEl = row.querySelector(".about-highlight-num");
+            const textEl = row.querySelector(".about-highlight-text");
+            const dividerEl = row.querySelector(".about-highlight-divider");
+
+            if (numEl) {
+              tl.fromTo(
+                numEl,
+                { yPercent: 110 },
+                { yPercent: 0, duration: 0.65, ease: "power3.out" },
+                rowStart
+              );
+            }
+
+            if (textEl) {
+              tl.fromTo(
+                textEl,
+                { x: -18, opacity: 0 },
+                { x: 0, opacity: 1, duration: 0.6, ease: "power3.out" },
+                rowStart + 0.08
+              );
+            }
+
+            if (dividerEl) {
+              tl.fromTo(
+                dividerEl,
+                { scaleX: 0 },
+                {
+                  scaleX: 1,
+                  duration: 0.6,
+                  transformOrigin: "left center",
+                  ease: "power3.out",
+                },
+                rowStart + 0.14
+              );
+            }
+          });
         });
-      }, sectionRef);
+      } catch (error) {
+        ctx.revert();
+        console.error("AcademyAbout animation initialization failed:", error);
+      }
 
       return () => ctx.revert();
     });
@@ -166,12 +175,12 @@ const AcademyAbout = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-10 xl:gap-12 items-center">
-          <h2 className="lg:col-span-7 text-3xl sm:text-4xl lg:text-[40px] xl:text-[44px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#080F20]">
+          <h2 className="lg:col-span-7 text-3xl sm:text-4xl lg:text-[40px] xl:text-[44px] font-semibold leading-[1.12] tracking-[-0.03em] text-[#111111]">
             <span className="block overflow-hidden pb-[0.14em] -mb-[0.1em]">
               <span className="about-heading-line block">Beyond Learning.</span>
             </span>
             <span className="block overflow-hidden pb-[0.14em] -mb-[0.1em]">
-              <span className="about-heading-line block text-[#004654]">
+              <span className="about-heading-line block text-[#EA580C]">
                 Towards Real-World Development
                 <span className="text-[#EA580C]">.</span>
               </span>

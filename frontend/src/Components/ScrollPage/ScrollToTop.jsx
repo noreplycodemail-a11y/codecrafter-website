@@ -10,12 +10,12 @@ import { motion, AnimatePresence } from "framer-motion";
  * 4. Touch/Click smoothly scrolls user back to the top with framer-motion physics.
  */
 const ScrollToTop = () => {
-  const { pathname, hash } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const prevPathnameRef = useRef(pathname);
   const [isVisible, setIsVisible] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
-  // Scroll to top on route change, or scroll to hash target once mounted and settled
+  // Scroll to top on route change, or scroll to hash target once route entrance and layout settle
   useEffect(() => {
     const isRouteChange = prevPathnameRef.current !== pathname;
     prevPathnameRef.current = pathname;
@@ -30,13 +30,16 @@ const ScrollToTop = () => {
     }
 
     const targetId = hash.slice(1);
+    const routeKey = `${pathname}${search}`;
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let attempts = 0;
     let pollTimer;
-    let settleTimer;
+    let fallbackTimer;
+    let rafId;
+    let cancelled = false;
 
     const scrollToTarget = (el) => {
       const navOffset = window.innerWidth >= 1024 ? 88 : 84;
@@ -51,37 +54,70 @@ const ScrollToTop = () => {
       });
     };
 
-    const tryScrollToHash = () => {
+    const scrollWhenTargetReady = () => {
+      if (cancelled) return;
       const target = document.getElementById(targetId);
       if (target) {
-        if (isRouteChange) {
-          // Reset away from the previous route's scroll offset before PageWrapper finishes entering
-          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-          settleTimer = window.setTimeout(() => {
-            const settledTarget = document.getElementById(targetId);
-            if (settledTarget) {
-              scrollToTarget(settledTarget);
-            }
-          }, 480);
-        } else {
-          scrollToTarget(target);
-        }
+        rafId = window.requestAnimationFrame(() => {
+          if (cancelled) return;
+          const settledTarget = document.getElementById(targetId);
+          if (settledTarget) {
+            scrollToTarget(settledTarget);
+          }
+        });
         return;
       }
 
       if (attempts < 25) {
         attempts += 1;
-        pollTimer = window.setTimeout(tryScrollToHash, 40);
+        pollTimer = window.setTimeout(scrollWhenTargetReady, 40);
       }
     };
 
-    tryScrollToHash();
+    const isPageReady =
+      !isRouteChange &&
+      document.documentElement.dataset.ccwsSettledRoute === routeKey;
+
+    if (isPageReady) {
+      scrollWhenTargetReady();
+      return () => {
+        cancelled = true;
+        if (pollTimer) window.clearTimeout(pollTimer);
+        if (rafId) window.cancelAnimationFrame(rafId);
+      };
+    }
+
+    const handlePageEntered = (event) => {
+      if (event?.detail?.routeKey && event.detail.routeKey !== routeKey) {
+        return;
+      }
+      window.removeEventListener("ccws:page-entered", handlePageEntered);
+      if (fallbackTimer) {
+        window.clearTimeout(fallbackTimer);
+        fallbackTimer = undefined;
+      }
+      scrollWhenTargetReady();
+    };
+
+    window.addEventListener("ccws:page-entered", handlePageEntered);
+
+    if (document.documentElement.dataset.ccwsSettledRoute === routeKey) {
+      handlePageEntered({ detail: { routeKey } });
+    } else {
+      fallbackTimer = window.setTimeout(() => {
+        window.removeEventListener("ccws:page-entered", handlePageEntered);
+        scrollWhenTargetReady();
+      }, 900);
+    }
 
     return () => {
+      cancelled = true;
+      window.removeEventListener("ccws:page-entered", handlePageEntered);
       if (pollTimer) window.clearTimeout(pollTimer);
-      if (settleTimer) window.clearTimeout(settleTimer);
+      if (fallbackTimer) window.clearTimeout(fallbackTimer);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [pathname, hash]);
+  }, [pathname, search, hash]);
 
   // Track window scroll position and progress
   useEffect(() => {

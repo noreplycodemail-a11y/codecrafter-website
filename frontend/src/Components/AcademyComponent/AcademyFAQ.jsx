@@ -44,112 +44,139 @@ const AcademyFAQ = () => {
     const media = gsap.matchMedia();
 
     media.add("(prefers-reduced-motion: no-preference)", () => {
+      if (!sectionRef.current) return undefined;
+
       let floatingObserver;
-      const context = gsap.context(() => {
-        const timeline = gsap.timeline({
-          defaults: { ease: "power3.out" },
-          scrollTrigger: {
-            trigger: section,
-            start: "top 82%",
-            once: true,
-          },
-        });
+      const context = gsap.context(() => {}, sectionRef);
 
-        timeline
-          .from(".faq-eyebrow", {
-            y: 12,
-            autoAlpha: 0,
-            duration: 0.7,
-          })
-          .from(
-            ".faq-heading-line",
-            { yPercent: 108, duration: 0.82, stagger: 0.13 },
-            "-=0.42"
-          )
-          .from(
-            ".faq-description",
-            { y: 14, autoAlpha: 0, duration: 0.7 },
-            "-=0.45"
-          )
-          .from(
-            ".faq-illustration-reveal",
-            { scale: 0.94, autoAlpha: 0, duration: 0.8 },
-            "-=0.25"
-          )
-          .fromTo(
-            orbitRef.current,
-            { strokeDasharray: "100", strokeDashoffset: 100 },
-            {
-              strokeDashoffset: 0,
-              duration: 1.1,
-              ease: "power2.out",
-              onComplete: () => {
-                gsap.set(orbitRef.current, { strokeDasharray: "4 6" });
-              },
+      try {
+        context.add(() => {
+          const timeline = gsap.timeline({
+            defaults: { ease: "power3.out" },
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 82%",
+              once: true,
             },
-            "-=0.35"
-          )
-          .from(
-            ".faq-decoration-reveal, .faq-chat-reveal, .faq-answers-reveal",
-            {
-              y: 8,
-              scale: 0.9,
+          });
+
+          timeline
+            .from(".faq-eyebrow", {
+              y: 12,
               autoAlpha: 0,
-              duration: 0.58,
-              stagger: 0.13,
-            },
-            "-=0.6"
-          )
-          .from(
-            ".faq-item-reveal",
-            { y: 18, autoAlpha: 0, duration: 0.68, stagger: 0.13 },
-            "-=0.58"
-          );
+              duration: 0.7,
+            })
+            .from(
+              ".faq-heading-line",
+              { yPercent: 108, duration: 0.82, stagger: 0.13 },
+              "-=0.42"
+            )
+            .from(
+              ".faq-description",
+              { y: 14, autoAlpha: 0, duration: 0.7 },
+              "-=0.45"
+            )
+            .from(
+              ".faq-illustration-reveal",
+              { scale: 0.94, autoAlpha: 0, duration: 0.8 },
+              "-=0.25"
+            );
 
-        const floatingTweens = [
-          gsap.to(questionTileRef.current, {
-            y: -7,
-            duration: 3.6,
-            ease: "sine.inOut",
-            repeat: -1,
-            yoyo: true,
-            paused: true,
-          }),
-          gsap.to(chatRef.current, {
-            y: -5,
-            duration: 2.8,
-            delay: 0.35,
-            ease: "sine.inOut",
-            repeat: -1,
-            yoyo: true,
-            paused: true,
-          }),
-          gsap.to(answersBadgeRef.current, {
-            y: -4,
-            duration: 3.2,
-            delay: 0.7,
-            ease: "sine.inOut",
-            repeat: -1,
-            yoyo: true,
-            paused: true,
-          }),
-        ];
+          if (orbitRef.current) {
+            const orbitEl = orbitRef.current;
+            timeline.fromTo(
+              orbitEl,
+              { strokeDasharray: "100", strokeDashoffset: 100 },
+              {
+                strokeDashoffset: 0,
+                duration: 1.1,
+                ease: "power2.out",
+                onComplete: () => {
+                  gsap.set(orbitEl, { strokeDasharray: "4 6" });
+                },
+              },
+              "-=0.35"
+            );
+          }
 
-        if ("IntersectionObserver" in window) {
-          floatingObserver = new IntersectionObserver(
-            ([entry]) => {
-              floatingTweens.forEach((tween) => {
-                if (entry.isIntersecting) tween.play();
-                else tween.pause();
-              });
-            },
-            { threshold: 0.12 }
-          );
-          floatingObserver.observe(section);
-        } else {
-          floatingTweens.forEach((tween) => tween.play());
-        }
-      }, section);
+          timeline
+            .from(
+              ".faq-decoration-reveal, .faq-chat-reveal, .faq-answers-reveal",
+              {
+                y: 8,
+                scale: 0.9,
+                autoAlpha: 0,
+                duration: 0.58,
+                stagger: 0.13,
+              },
+              "-=0.6"
+            )
+            .from(
+              ".faq-item-reveal",
+              { y: 18, autoAlpha: 0, duration: 0.68, stagger: 0.13 },
+              "-=0.58"
+            );
+
+          const floatingTweens = [];
+          if (questionTileRef.current) {
+            floatingTweens.push(
+              gsap.to(questionTileRef.current, {
+                y: -7,
+                duration: 3.6,
+                ease: "sine.inOut",
+                repeat: -1,
+                yoyo: true,
+                paused: true,
+              })
+            );
+          }
+          if (chatRef.current) {
+            floatingTweens.push(
+              gsap.to(chatRef.current, {
+                y: -5,
+                duration: 2.8,
+                delay: 0.35,
+                ease: "sine.inOut",
+                repeat: -1,
+                yoyo: true,
+                paused: true,
+              })
+            );
+          }
+          if (answersBadgeRef.current) {
+            floatingTweens.push(
+              gsap.to(answersBadgeRef.current, {
+                y: -4,
+                duration: 3.2,
+                delay: 0.7,
+                ease: "sine.inOut",
+                repeat: -1,
+                yoyo: true,
+                paused: true,
+              })
+            );
+          }
+
+          if (floatingTweens.length > 0 && "IntersectionObserver" in window) {
+            floatingObserver = new IntersectionObserver(
+              ([entry]) => {
+                floatingTweens.forEach((tween) => {
+                  if (entry.isIntersecting) tween.play();
+                  else tween.pause();
+                });
+              },
+              { threshold: 0.12 }
+            );
+            floatingObserver.observe(sectionRef.current);
+          } else {
+            floatingTweens.forEach((tween) => tween.play());
+          }
+        });
+      } catch (error) {
+        floatingObserver?.disconnect();
+        context.revert();
+        console.error("AcademyFAQ animation initialization failed:", error);
+      }
 
       return () => {
         floatingObserver?.disconnect();
@@ -189,12 +216,12 @@ const AcademyFAQ = () => {
             className="mt-4 text-3xl font-semibold leading-[1.05] tracking-[-0.035em] sm:text-4xl lg:text-[42px]"
           >
             <span className="block overflow-hidden pb-[0.06em]">
-              <span className="faq-heading-line block text-[#080F20]">
+              <span className="faq-heading-line block text-[#111111]">
                 Frequently Asked
               </span>
             </span>
             <span className="block overflow-hidden pb-[0.06em]">
-              <span className="faq-heading-line block text-[#004654]">
+              <span className="faq-heading-line block text-[#EA580C]">
                 Questions<span className="text-[#EA580C]">.</span>
               </span>
             </span>

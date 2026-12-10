@@ -148,51 +148,62 @@ const AcademyTestimonials = () => {
   }, []);
 
   useLayoutEffect(() => {
+    if (!sectionRef.current) return;
+
     const media = gsap.matchMedia();
 
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      const context = gsap.context(() => {
-        gsap
-          .timeline({
-            defaults: { ease: "power3.out" },
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 82%",
-              once: true,
-            },
-          })
-          .from(".testimonial-eyebrow", {
-            y: 14,
-            autoAlpha: 0,
-            duration: 0.75,
-          })
-          .from(
-            ".testimonial-heading-line",
-            { yPercent: 108, duration: 0.85 },
-            "-=0.48"
-          )
-          .from(
-            ".testimonial-description",
-            { y: 16, autoAlpha: 0, duration: 0.75 },
-            "-=0.5"
-          )
-          .from(
-            ".testimonial-card-reveal",
-            {
-              y: 22,
-              scale: 0.98,
+      if (!sectionRef.current) return;
+
+      const context = gsap.context(() => {}, sectionRef);
+
+      try {
+        context.add(() => {
+          gsap
+            .timeline({
+              defaults: { ease: "power3.out" },
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top 82%",
+                once: true,
+              },
+            })
+            .from(".testimonial-eyebrow", {
+              y: 14,
               autoAlpha: 0,
-              duration: 0.8,
-              stagger: 0.13,
-            },
-            "-=0.38"
-          )
-          .from(
-            ".testimonial-controls",
-            { y: 12, autoAlpha: 0, duration: 0.7 },
-            "-=0.45"
-          );
-      }, sectionRef);
+              duration: 0.75,
+            })
+            .from(
+              ".testimonial-heading-line",
+              { yPercent: 108, duration: 0.85 },
+              "-=0.48"
+            )
+            .from(
+              ".testimonial-description",
+              { y: 16, autoAlpha: 0, duration: 0.75 },
+              "-=0.5"
+            )
+            .from(
+              ".testimonial-card-reveal",
+              {
+                y: 22,
+                scale: 0.98,
+                autoAlpha: 0,
+                duration: 0.8,
+                stagger: 0.13,
+              },
+              "-=0.38"
+            )
+            .from(
+              ".testimonial-controls",
+              { y: 12, autoAlpha: 0, duration: 0.7 },
+              "-=0.45"
+            );
+        });
+      } catch (error) {
+        context.revert();
+        console.error("AcademyTestimonials animation initialization failed:", error);
+      }
 
       return () => context.revert();
     });
@@ -376,8 +387,8 @@ const AcademyTestimonials = () => {
           >
             <span className="block overflow-hidden pb-[0.04em]">
               <span className="testimonial-heading-line block">
-                <span className="text-[#080F20]">What People </span>
-                <span className="text-[#004654]">
+                <span className="text-[#111111]">What People </span>
+                <span className="text-[#EA580C]">
                   Say About Us<span className="text-[#EA580C]">.</span>
                 </span>
               </span>

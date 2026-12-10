@@ -1,5 +1,10 @@
-import React from 'react'
+import React, { useLayoutEffect, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 // Page change transition variants
 const pageVariants = {
@@ -26,12 +31,58 @@ const pageVariants = {
 }
 
 export const PageWrapper = ({ children }) => {
+  const { pathname, search } = useLocation()
+  const routeKey = `${pathname}${search}`
+  const isMountedRef = useRef(true)
+  const hasSettledRef = useRef(false)
+
+  useLayoutEffect(() => {
+    isMountedRef.current = true
+    hasSettledRef.current = false
+    delete document.documentElement.dataset.ccwsSettledRoute
+
+    // Initialize newly mounted ScrollTriggers synchronously in forward DOM order
+    // so earlier triggers never remain uninitialized (end === 0) on scroll updates.
+    if (ScrollTrigger.getAll().length > 0) {
+      ScrollTrigger.refresh()
+    }
+
+    return () => {
+      isMountedRef.current = false
+      if (document.documentElement.dataset.ccwsSettledRoute === routeKey) {
+        delete document.documentElement.dataset.ccwsSettledRoute
+      }
+    }
+  }, [routeKey])
+
+  const handleAnimationComplete = (definition) => {
+    if (
+      definition !== 'animate' ||
+      !isMountedRef.current ||
+      hasSettledRef.current
+    ) {
+      return
+    }
+
+    hasSettledRef.current = true
+    document.documentElement.dataset.ccwsSettledRoute = routeKey
+
+    if (ScrollTrigger.getAll().length > 0) {
+      ScrollTrigger.refresh()
+    }
+
+    window.dispatchEvent(
+      new CustomEvent('ccws:page-entered', { detail: { routeKey } })
+    )
+  }
+
   return (
     <motion.div
       variants={pageVariants}
       initial="initial"
       animate="animate"
       exit="exit"
+      onAnimationComplete={handleAnimationComplete}
       className="w-full min-h-screen"
     >
       {children}

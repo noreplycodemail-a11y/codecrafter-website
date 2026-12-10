@@ -1,7 +1,11 @@
 import React from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import PageWrapper from '../Components/Common/PageWrapper'
+
+gsap.registerPlugin(ScrollTrigger)
 
 // Core Pages
 import Home from '../Pages/Home'
@@ -85,8 +89,13 @@ import PwaApp from '../Pages/PwaApp'
 const AppRoute = () => {
   const location = useLocation()
 
+  const handleExitComplete = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    ScrollTrigger.clearScrollMemory()
+  }
+
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="wait" onExitComplete={handleExitComplete}>
       <Routes location={location} key={location.pathname}>
         {/* Core Company Routes */}
         <Route path="/" element={<PageWrapper><Home /></PageWrapper>} />

@@ -12,110 +12,102 @@ const AcademyCTA = ({ onEnquireClick }) => {
     const sectionEl = sectionRef.current;
     if (!sectionEl) return;
 
-    let refreshTimer = null;
-    const media = gsap.matchMedia(sectionEl);
+    const media = gsap.matchMedia();
 
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      const tl = gsap.timeline({
-        defaults: { ease: "power3.out" },
-        scrollTrigger: {
-          trigger: sectionEl,
-          start: "top 85%",
-          once: true,
-        },
-      });
+      if (!sectionRef.current) return;
 
-      tl.from(".cta-eyebrow", {
-        y: 12,
-        opacity: 0,
-        duration: 0.5,
-      })
-        .from(
-          ".cta-eyebrow-line",
-          {
-            scaleX: 0,
-            duration: 0.55,
-          },
-          "-=0.35"
-        )
-        .from(
-          ".cta-heading-line",
-          {
-            yPercent: 108,
-            duration: 0.75,
-          },
-          "-=0.35"
-        )
-        .from(
-          ".cta-supporting",
-          {
-            y: 14,
-            opacity: 0,
-            duration: 0.55,
-            stagger: 0.1,
-          },
-          "-=0.45"
-        )
-        .from(
-          ".cta-button-reveal",
-          {
-            y: 14,
-            scale: 0.96,
-            opacity: 0,
-            duration: 0.55,
-          },
-          "-=0.35"
-        )
-        .from(
-          ".cta-tagline-reveal",
-          {
+      const ctx = gsap.context(() => {}, sectionRef);
+
+      try {
+        ctx.add(() => {
+          const tl = gsap.timeline({
+            defaults: { ease: "power3.out" },
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 85%",
+              once: true,
+            },
+          });
+
+          tl.from(".cta-eyebrow", {
+            y: 12,
             opacity: 0,
             duration: 0.5,
-          },
-          "-=0.25"
-        );
+          })
+            .from(
+              ".cta-eyebrow-line",
+              {
+                scaleX: 0,
+                duration: 0.55,
+              },
+              "-=0.35"
+            )
+            .from(
+              ".cta-heading-line",
+              {
+                yPercent: 108,
+                duration: 0.75,
+              },
+              "-=0.35"
+            )
+            .from(
+              ".cta-supporting",
+              {
+                y: 14,
+                opacity: 0,
+                duration: 0.55,
+                stagger: 0.1,
+              },
+              "-=0.45"
+            )
+            .from(
+              ".cta-button-reveal",
+              {
+                y: 14,
+                scale: 0.96,
+                opacity: 0,
+                duration: 0.55,
+              },
+              "-=0.35"
+            )
+            .from(
+              ".cta-tagline-reveal",
+              {
+                opacity: 0,
+                duration: 0.5,
+              },
+              "-=0.25"
+            );
 
-      gsap.set(".cta-fill-overlay", {
-        clipPath: "inset(0 100% 0 0)",
-      });
+          gsap.set(".cta-fill-overlay", {
+            clipPath: "inset(0 100% 0 0)",
+          });
 
-      // Use a timeline-backed ScrollTrigger so initialization batches safely alongside preceding section timelines
-      const fillTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionEl,
-          start: "top 80%",
-          once: true,
-        },
-      });
+          // Use a timeline-backed ScrollTrigger so initialization batches safely alongside preceding section timelines
+          const fillTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 80%",
+              once: true,
+            },
+          });
 
-      fillTl.to(".cta-fill-overlay", {
-        clipPath: "inset(0 0% 0 0)",
-        duration: 2.5,
-        ease: "power2.inOut",
-      });
+          fillTl.to(".cta-fill-overlay", {
+            clipPath: "inset(0 0% 0 0)",
+            duration: 2.5,
+            ease: "power2.inOut",
+          });
+        });
+      } catch (error) {
+        ctx.revert();
+        console.error("AcademyCTA animation initialization failed:", error);
+      }
 
-      // Refresh after PageWrapper's 450ms route entrance transform settles so trigger bounds are exact
-      refreshTimer = window.setTimeout(() => {
-        if (sectionEl.isConnected) {
-          ScrollTrigger.refresh();
-        }
-      }, 480);
-
-      return () => {
-        if (refreshTimer !== null) {
-          window.clearTimeout(refreshTimer);
-          refreshTimer = null;
-        }
-      };
+      return () => ctx.revert();
     });
 
-    return () => {
-      if (refreshTimer !== null) {
-        window.clearTimeout(refreshTimer);
-        refreshTimer = null;
-      }
-      media.revert();
-    };
+    return () => media.revert();
   }, []);
 
   return (
@@ -176,7 +168,7 @@ const AcademyCTA = ({ onEnquireClick }) => {
         </div>
 
         {/* Main Heading */}
-        <h2 className="mt-1 sm:mt-1.5 text-2xl sm:text-3xl lg:text-[40px] font-semibold leading-[1.15] tracking-[-0.03em] text-[#080F20]">
+        <h2 className="mt-1 sm:mt-1.5 text-2xl sm:text-3xl lg:text-[40px] font-semibold leading-[1.15] tracking-[-0.03em] text-[#111111]">
           <span className="block overflow-hidden pb-[0.04em]">
             <span className="cta-heading-line block">
               Your Future Starts{" "}
@@ -195,15 +187,15 @@ const AcademyCTA = ({ onEnquireClick }) => {
           </p>
         </div>
 
-        {/* Premium Dark Teal Pill CTA Button */}
+        {/* Premium Orange Pill CTA Button */}
         <div className="cta-button-reveal mt-5 sm:mt-6">
           <button
             type="button"
             onClick={onEnquireClick}
-            className="group inline-flex items-center gap-3.5 rounded-full bg-[#004654] pl-7 pr-2 h-[54px] text-[15px] font-semibold text-white transition-colors duration-350 ease-out hover:bg-[#080F20] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#004654]"
+            className="group inline-flex items-center gap-3.5 rounded-full bg-[#C2410C] pl-7 pr-2 h-[54px] text-[15px] font-semibold text-white transition-colors duration-350 ease-out hover:bg-[#9A3412] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2410C]"
           >
             <span>Enquire Now</span>
-            <span className="w-10 h-10 rounded-full bg-white text-[#004654] flex items-center justify-center transition-colors duration-350 ease-out group-hover:bg-[#B3CED5]">
+            <span className="w-10 h-10 rounded-full bg-white text-[#C2410C] flex items-center justify-center transition-colors duration-350 ease-out group-hover:bg-[#FFEDD5]">
               <ArrowUpRight
                 size={18}
                 strokeWidth={2.2}
