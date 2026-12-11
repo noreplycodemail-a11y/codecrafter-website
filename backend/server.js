@@ -1,9 +1,9 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+dotenv.config();
 import enquiryRoutes from "./routes/enquiry.routes.js";
 import connectDB from "./config/db.js";
-dotenv.config();
 
 const app = express();
 
@@ -18,6 +18,8 @@ app.use(
       "https://www.codecrafter-website.onrender.com",
       "https://www.codecrafter-website.onrender.com/",
     ],
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+    credentials: true,
   })
 );
 
