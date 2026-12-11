@@ -406,8 +406,23 @@ const AcademyPromotionModal = ({ isOpen, onClose }) => {
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="relative w-full max-w-[1100px] max-h-[92dvh] overflow-y-auto overflow-x-hidden rounded-[24px] bg-[#111111] shadow-[0_28px_70px_-15px_rgba(0,0,0,0.55)] flex flex-col md:flex-row md:min-h-[580px] lg:min-h-[595px]"
-      >
+className="relative
+w-[94vw]
+sm:w-[90vw]
+lg:w-[85vw]
+2xl:w-[76vw]
+max-w-[1400px]
+h-auto
+max-h-[92dvh]
+sm:max-h-[90dvh]
+lg:max-h-[88dvh]
+2xl:max-h-[86dvh]
+overflow-y-auto
+overflow-x-hidden
+rounded-[24px]
+bg-[#111111]
+shadow-[0_28px_70px_-15px_rgba(0,0,0,0.55)]
+flex flex-col lg:flex-row"      >
         {/* Top-Right Circular White Close Button */}
         <button
           ref={closeBtnRef}
